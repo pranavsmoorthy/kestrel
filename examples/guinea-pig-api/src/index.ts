@@ -8,18 +8,42 @@ app.use(express.json());
 
 // Define the product type
 type Product = {
-    name: String; 
-    price: Number;
-    stock: Number;
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
 };
 
-// Order type
+type OrderItem = {
+  sku: string;
+  quantity: number;
+};
+
+// Incoming payload for POST /v1/orders
+type CreateOrderInput = {
+  customer_email: string;
+  items: OrderItem[];
+  coupon_code?: string;
+  split_count?: number;
+  shipping_address: {
+    city: string;
+    postal_code: string;
+  };
+};
+
+// Stored Order record
 type Order = {
-  customer_email: String;
-  items: [{ item: String, quantity: Number }];
-  coupon?: Boolean;
-  split_count?: Boolean;
-  shipping_address: { city: String; postal_code: Number; }
+  id: string;
+  customer_email: string;
+  items: OrderItem[];
+  coupon_code?: string;
+  split_count?: number;
+  shipping_address: {
+    city: string;
+    postal_code: string;
+  };
+  total: number;
+  status: 'confirmed' | 'cancelled';
 };
 
 // Start with products in memory
