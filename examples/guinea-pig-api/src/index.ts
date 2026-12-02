@@ -59,21 +59,22 @@ type Order = {
 
 // Start with products in memory
 const products: Product[] = [
-    { name: "SKU-1", price: 29.99, stock: 10 },
-    { name: "SKU-2", price:  9.99, stock:  5}
+  { sku: 'SKU-1', name: 'Widget Pro', price: 29.99, stock: 10 },
+  { sku: 'SKU-2', name: 'Gadget Mini', price: 9.99, stock: 5 },
 ];
 
-// Empty order array
+// Stored orders in memory
 const orders: Order[] = [];
+let nextOrderId = 1;
 
-// Returns status 200
-app.get('/health', (req: Request, res: Response) => {
+// Public health check
+app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json({ status: 'ok' });
 });
 
 // Returns the products
-app.get('/v1/products', (req: Request, res: Response) => {
-  res.status(200).json({ products: products });
+app.get('/v1/products', (_req: Request, res: Response) => {
+  res.status(200).json({ products });
 });
 
 app.post('/v1/orders', (req: Request<{}, {}, Order>, res: Response) => { 
