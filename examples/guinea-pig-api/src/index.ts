@@ -25,9 +25,13 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // Returns the products
-app.get('/products', (req: Request, res: Response) => {
+app.get('/v1/products', (req: Request, res: Response) => {
   res.status(200).json({ products: products });
 });
+
+app.post('/v1/orders', (req: Request, res: Response) => { res.status(200); });
+app.get('/v1/orders/:id', (req: Request, res: Response) => { res.status(200); });
+app.post('/v1/orders/:id/cancel', (req: Request, res: Response) => { res.status(200); });
 
 app.listen(port, () => {
   console.log(`Server listening at http://localhost:${port}`);
