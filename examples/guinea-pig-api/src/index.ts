@@ -24,6 +24,11 @@ app.get('/health', (req: Request, res: Response) => {
   res.status(200).json({ status: 'ok' });
 });
 
+// Returns the products
+app.get('/products', (req: Request, res: Response) => {
+  res.status(200).json({ products: products });
+});
+
 app.listen(port, () => {
   console.log(`Server listening at http://localhost:${port}`);
 });
