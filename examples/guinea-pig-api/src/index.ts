@@ -1,12 +1,23 @@
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 
 const app = express();
 const port = 3000;
+const AUTH_TOKEN = 'kestrel-test-token';
 
 // Middleware to parse JSON bodies
 app.use(express.json());
 
-// Define the product type
+// Bearer auth middleware for all /v1/* routes
+app.use('/v1', (req: Request, res: Response, next: NextFunction) => {
+  const header = req.headers.authorization;
+  if (header !== `Bearer ${AUTH_TOKEN}`) {
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+  next();
+});
+
+// Product type
 type Product = {
   sku: string;
   name: string;
