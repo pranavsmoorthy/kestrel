@@ -13,11 +13,23 @@ type Product = {
     stock: Number;
 };
 
-// Start with 2–3 products in memory
+// Order type
+type Order = {
+  customer_email: String;
+  items: [{ item: String, quantity: Number }];
+  coupon?: Boolean;
+  split_count?: Boolean;
+  shipping_address: { city: String; postal_code: Number; }
+};
+
+// Start with products in memory
 const products: Product[] = [
     { name: "SKU-1", price: 29.99, stock: 10 },
     { name: "SKU-2", price:  9.99, stock:  5}
 ];
+
+// Empty order array
+const orders: Order[] = [];
 
 // Returns status 200
 app.get('/health', (req: Request, res: Response) => {
