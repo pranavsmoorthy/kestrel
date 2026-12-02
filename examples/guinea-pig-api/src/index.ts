@@ -41,7 +41,13 @@ app.get('/v1/products', (req: Request, res: Response) => {
   res.status(200).json({ products: products });
 });
 
-app.post('/v1/orders', (req: Request, res: Response) => { res.status(200); });
+app.post('/v1/orders', (req: Request<{}, {}, Order>, res: Response) => { 
+  const order: Order = req.body;
+
+  orders.push(order);
+  res.status(200).json(orders); 
+});
+
 app.get('/v1/orders/:id', (req: Request, res: Response) => { res.status(200); });
 app.post('/v1/orders/:id/cancel', (req: Request, res: Response) => { res.status(200); });
 
