@@ -84,8 +84,19 @@ app.post('/v1/orders', (req: Request<{}, {}, Order>, res: Response) => {
   res.status(200).json(orders); 
 });
 
-app.get('/v1/orders/:id', (req: Request, res: Response) => { res.status(200); });
-app.post('/v1/orders/:id/cancel', (req: Request, res: Response) => { res.status(200); });
+app.get('/v1/orders/:id', (_req: Request, res: Response) => {
+  res.status(501).json({ error: 'Not implemented' });
+});
+
+app.post('/v1/orders/:id/cancel', (_req: Request, res: Response) => {
+  res.status(501).json({ error: 'Not implemented' });
+});
+
+// JSON error handler so unhandled crashes return clean 500 JSON instead of HTML
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('[guinea-pig-api] Unhandled error:', err);
+  res.status(500).json({ error: 'Internal Server Error' });
+});
 
 app.listen(port, () => {
   console.log(`Server listening at http://localhost:${port}`);
