@@ -148,8 +148,22 @@ app.post('/v1/orders', (req: Request<{}, {}, CreateOrderInput>, res: Response) =
   res.status(201).json(createdOrder);
 });
 
-app.get('/v1/orders/:id', (_req: Request, res: Response) => {
-  res.status(501).json({ error: 'Not implemented' });
+// Get order from id
+app.get('/v1/orders/:id', (req: Request, res: Response) => {
+  // Attempt to find the order
+  const order = orders.find((o) => o.id === req.params.id);
+
+  // Return a 404 if not found
+  if (!order) {
+    res.status(404).json({ error: 'Order not found' });
+    return;
+  }
+
+  // Return 200 if found
+  res.status(200).json({
+    ...order,
+    total: order.total.toFixed(2),
+  });
 });
 
 app.post('/v1/orders/:id/cancel', (_req: Request, res: Response) => {
