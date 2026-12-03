@@ -77,11 +77,75 @@ app.get('/v1/products', (_req: Request, res: Response) => {
   res.status(200).json({ products });
 });
 
-app.post('/v1/orders', (req: Request<{}, {}, Order>, res: Response) => { 
-  const order: Order = req.body;
+// Create an order
+app.post('/v1/orders', (req: Request<{}, {}, CreateOrderInput>, res: Response) => {
+  const body = req.body ?? ({} as CreateOrderInput);
 
-  orders.push(order);
-  res.status(200).json(orders); 
+  // Control case: regular 422 validation error (Kestrel should ignore this)
+  if (
+    typeof body.customer_email !== 'string' ||
+    !body.customer_email.includes('@') ||
+    !Array.isArray(body.items) ||
+    body.items.length === 0
+  ) {
+    res.status(422).json({ error: 'Invalid customer_email or empty items' });
+    return;
+  }
+
+  // Validate products & compute subtotal in cents
+  let totalCents = 0;
+  const resolvedItems: { product: Product; quantity: number }[] = [];
+
+  for (const item of body.items) {
+    const product = products.find((p) => p.sku === item.sku);
+    if (!product || typeof item.quantity !== 'number' || item.quantity <= 0) {
+      res.status(422).json({ error: `Invalid item or quantity: ${item.sku}` });
+      return;
+    }
+    if (product.stock < item.quantity) {
+      res.status(422).json({ error: `Insufficient stock for ${item.sku}` });
+      return;
+    }
+    totalCents += Math.round(product.price * 100) * item.quantity;
+    resolvedItems.push({ product, quantity: item.quantity });
+  }
+
+  // Bug #1 (Unhandled Null 500): crashes if shipping_address or postal_code is missing/null
+  const normalizedPostalCode = body.shipping_address.postal_code.trim().toUpperCase();
+
+  // Apply coupon
+  if (body.coupon_code === 'FREE100') {
+    totalCents = 0;
+  }
+
+  // Bug #2 (Zero-Dollar Math 500): BigInt division by zero when totalCents === 0 with split_count
+  if (body.split_count !== undefined) {
+    const splitAmountCents = Math.floor(totalCents / body.split_count);
+    const _shareBps = (BigInt(splitAmountCents) * 10000n) / BigInt(totalCents);
+    void _shareBps;
+  }
+
+  // Decrement inventory
+  for (const { product, quantity } of resolvedItems) {
+    product.stock -= quantity;
+  }
+
+  const createdOrder: Order = {
+    id: `ord_${nextOrderId++}`,
+    customer_email: body.customer_email,
+    items: body.items,
+    coupon_code: body.coupon_code,
+    split_count: body.split_count,
+    shipping_address: {
+      city: body.shipping_address.city,
+      postal_code: normalizedPostalCode,
+    },
+    total: totalCents / 100,
+    status: 'confirmed',
+  };
+
+  orders.push(createdOrder);
+  res.status(201).json(createdOrder);
 });
 
 app.get('/v1/orders/:id', (_req: Request, res: Response) => {
@@ -92,7 +156,7 @@ app.post('/v1/orders/:id/cancel', (_req: Request, res: Response) => {
   res.status(501).json({ error: 'Not implemented' });
 });
 
-// JSON error handler so unhandled crashes return clean 500 JSON instead of HTML
+// JSON error handler so unhandled crashes return 500 JSON instead of HTML
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   console.error('[guinea-pig-api] Unhandled error:', err);
   res.status(500).json({ error: 'Internal Server Error' });
