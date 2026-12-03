@@ -166,8 +166,27 @@ app.get('/v1/orders/:id', (req: Request, res: Response) => {
   });
 });
 
-app.post('/v1/orders/:id/cancel', (_req: Request, res: Response) => {
-  res.status(501).json({ error: 'Not implemented' });
+// Delete order by id
+app.post('/v1/orders/:id/cancel', (req: Request, res: Response) => {
+  // Try to find order
+  const order = orders.find((o) => o.id === req.params.id);
+
+  // Throw 404 if not found
+  if (!order) {
+    res.status(404).json({ error: 'Order not found' });
+    return;
+  }
+
+  // Update status, and decrease stock
+  order.status = 'cancelled';
+  for (const item of order.items) {
+    const product = products.find((p) => p.sku === item.sku);
+    if (product) {
+      product.stock += item.quantity;
+    }
+  }
+
+  res.status(200).json(order);
 });
 
 // JSON error handler so unhandled crashes return 500 JSON instead of HTML
@@ -176,6 +195,7 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: 'Internal Server Error' });
 });
 
+// Listen on the port set to 3000
 app.listen(port, () => {
   console.log(`Server listening at http://localhost:${port}`);
 });
