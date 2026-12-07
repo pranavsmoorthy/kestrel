@@ -1,0 +1,19 @@
+{
+  "name": "@kestrel/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "kestrel": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@kestrel/core": "workspace:*",
+    "commander": "^13.1.0"
+  }
+}
